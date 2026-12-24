@@ -70,8 +70,8 @@ class PageAndServiceTest(unittest.TestCase):
     def setUp(self):
         FakeEngine.breaks, FakeEngine.busy, FakeEngine.seen = False, 0, []
         self.service = service.Service(0)
-        port = serve(self, self.service)
         self.addCleanup(self.service.close)
+        port = serve(self, self.service)
         self.port = serve(self, ThreadingHTTPServer(('127.0.0.1', 0), partial(demo.Page, service_port=port)))
         engine = serve(self, ThreadingHTTPServer(('127.0.0.1', 0), FakeEngine))
         for each in self.service.engines.values(): each.state, each.port, each.token = 'ready', engine, 'secret'
