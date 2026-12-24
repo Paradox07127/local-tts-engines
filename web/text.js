@@ -6,16 +6,19 @@ const LINK = {
   jtalk: 'https://github.com/r9y9/open_jtalk',
 };
 const link = (key, text) => ({link: LINK[key], text});
+const FIRST_LINES = {
+  zh: '早上好。今天外面有点凉，出门记得带一件外套。', en: 'Good morning. It is a little cold outside today, so remember to take a coat.',
+  ja: 'おはようございます。今日は少し寒いので、上着を持って出かけてください。', yue: '早晨。今日出面有啲凍，出門口記得帶件外套。',
+};
 
 const TEXT = {
   zh: {
     nav_how: '怎么做到的', nav_numbers: '实测', nav_install: '下载安装', nav_limits: '限制和来源', other_language: 'English',
     title: '打一句话，听两个引擎用同一个声音念出来',
     mode_live: '声音全在这台电脑上算，你的文字和录音不会传到别处。',
-    mode_samples: '现在是示例：播放的是录好的声音。要念自己写的话，请按“下载安装”一节在自己的电脑上打开。',
-    text: '要念的话', spoken: '念哪种语言', voice: '用谁的声音', tone: '语气（只有 Breeze 会）',
+    mode_off: '语音服务没有在运行。请按“下载安装”一节，在自己的电脑上打开这个工具。', off: '没有运行',
+    text: '要念的话', spoken: '念哪种语言', voice: '你的声音', tone: '语气（只有 Breeze 会）',
     languages: {zh: '中文', en: 'English', ja: '日本語', yue: '粤语'},
-    voices: {woman: '示例女声', man: '示例男声'}, mine: '我的声音',
     tones: {calm: '平常', happy: '开心', angry: '生气', surprised: '惊讶'},
     engines: {breeze: 'Breeze TTS 2', gsv: 'GPT-SoVITS'},
     consent: '只用你自己的声音，或者得到本人同意的声音。录音只留在这台电脑上，关掉这个工具就删除。',
@@ -24,10 +27,9 @@ const TEXT = {
     recording: (now, most) => `正在录：${now} 秒，最长 ${most} 秒`, no_microphone: '没有得到使用麦克风的许可。可以改选一个音频文件。',
     not_sound: '这个文件里读不出声音。请换 WAV、MP3 或 M4A。', silent: '这段几乎没有声音。请检查麦克风，再录一次。',
     wrong_length: (now, least, most) => `这段有 ${now} 秒，需要 ${least} 到 ${most} 秒。`, voice_ready: now => `可以用了，${now} 秒。`,
-    both: '两个都念一遍', both_samples: '先后播放两个示例', halt: '停下', speak_with: name => `用 ${name} 念`, play: '播放', save: '保存音频', free: '关掉引擎，释放内存',
+    both: '两个都念一遍', halt: '停下', speak_with: name => `用 ${name} 念`, play: '播放', save: '保存音频', free: '关掉引擎，释放内存',
     first: '多久出第一声', total: '全部算完', length: '这段有多长', s: '秒',
-    sample_of: text => `录好的示例：${text}`,
-    recorded: '录好的示例', no_language: name => `不会念${name}`, not_installed: '还没安装', asleep: '已安装，念的时候再加载',
+    no_language: name => `不会念${name}`, not_installed: '还没安装', asleep: '已安装，念的时候再加载',
     ready: '已加载', loading: '正在加载模型…', thinking: '正在算…', speaking: '正在念…',
     problem: (reason, details) => TEXT.zh.reasons[reason] + (details ? '\n' + details : ''),
     reasons: {
@@ -102,7 +104,7 @@ const TEXT = {
     limits_title: '限制和来源',
     limits: [
       '只用你自己的声音，或者得到本人同意的声音。不要拿来冒充别人。',
-      'Breeze 的模型只能用于研究和非商业用途，用它生成的声音也一样。这个页面上的示例都用到了 Breeze：两个示例声音是它按文字描述生成的，不是真人；所以这些示例也只能用于研究和非商业用途。',
+      'Breeze 的模型只能用于研究和非商业用途，用它生成的声音也一样。',
       '两套模型都是社区作者转换的版本，不是官方原版。我们没有逐项核对它们和官方权重是否完全等价。',
       'Breeze 会中文和英文。GPT-SoVITS 会中文、英文、日文和粤语；它的韩语部分没有带上。',
       '语气只列出实测较稳的：开心、生气 5 句都对，惊讶 5 句对 4 句（机器判断，2026-12-18）。难过和担心听不太出来，所以没有放进来。',
@@ -115,10 +117,9 @@ const TEXT = {
     nav_how: 'How it works', nav_numbers: 'Measured', nav_install: 'Install', nav_limits: 'Limits', other_language: '中文',
     title: 'Type a line and hear two engines say it in the same voice',
     mode_live: 'Everything is computed on this computer. Your words and recordings are sent nowhere.',
-    mode_samples: 'These are recorded samples. To have your own words spoken, open the tool on your computer as described under Install.',
-    text: 'What to say', spoken: 'Language', voice: 'Voice', tone: 'Tone (Breeze only)',
+    mode_off: 'The voice service is not running. Open the tool on your own computer as described under Install.', off: 'Not running',
+    text: 'What to say', spoken: 'Language', voice: 'Your voice', tone: 'Tone (Breeze only)',
     languages: {zh: '中文', en: 'English', ja: '日本語', yue: '粤语'},
-    voices: {woman: 'Sample woman', man: 'Sample man'}, mine: 'My voice',
     tones: {calm: 'Plain', happy: 'Happy', angry: 'Angry', surprised: 'Surprised'},
     engines: {breeze: 'Breeze TTS 2', gsv: 'GPT-SoVITS'},
     consent: 'Use only your own voice, or one whose owner has agreed. The recording stays on this computer and is deleted when you close the tool.',
@@ -127,10 +128,9 @@ const TEXT = {
     recording: (now, most) => `Recording: ${now} s of at most ${most}`, no_microphone: 'The microphone was not allowed. You can choose a sound file instead.',
     not_sound: 'No sound could be read from this file. Try a WAV, MP3 or M4A.', silent: 'There is almost no sound in it. Check the microphone and record again.',
     wrong_length: (now, least, most) => `This is ${now} s long; it must be ${least} to ${most} s.`, voice_ready: now => `Ready to use, ${now} s.`,
-    both: 'Say it with both', both_samples: 'Play both samples', halt: 'Stop', speak_with: name => `Say it with ${name}`, play: 'Play', save: 'Save the sound', free: 'Close the engine to free memory',
+    both: 'Say it with both', halt: 'Stop', speak_with: name => `Say it with ${name}`, play: 'Play', save: 'Save the sound', free: 'Close the engine to free memory',
     first: 'First sound after', total: 'All done after', length: 'Length', s: 's',
-    sample_of: text => `Recorded sample: ${text}`,
-    recorded: 'Recorded sample', no_language: name => `Does not speak ${name}`, not_installed: 'Not installed', asleep: 'Installed; loads when it speaks',
+    no_language: name => `Does not speak ${name}`, not_installed: 'Not installed', asleep: 'Installed; loads when it speaks',
     ready: 'Loaded', loading: 'Loading the model…', thinking: 'Computing…', speaking: 'Speaking…',
     problem: (reason, details) => TEXT.en.reasons[reason] + (details ? '\n' + details : ''),
     reasons: {
@@ -205,7 +205,7 @@ const TEXT = {
     limits_title: 'Limits and sources',
     limits: [
       'Use only your own voice, or one whose owner has agreed. Do not pass yourself off as someone else.',
-      'The Breeze model is for research and non-commercial use only, and so is the sound it makes. All samples on this page involve Breeze: it made both sample voices from a written description, they are no real people. So the samples are for research and non-commercial use only too.',
+      'The Breeze model is for research and non-commercial use only, and so is the sound it makes.',
       'Both models are conversions by members of the community, not the official files. We have not compared them with the official weights value by value.',
       'Breeze speaks Chinese and English. GPT-SoVITS speaks Chinese, English, Japanese and Cantonese; its Korean part is left out.',
       'Only tones that proved fairly steady are offered: happy and angry were right in 5 of 5 lines, surprised in 4 of 5 (judged by a program, 2026-12-18). Sad and worried were hard to hear and are left out.',

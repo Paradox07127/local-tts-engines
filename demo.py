@@ -7,7 +7,6 @@ answers already. Both listen on this computer only. Standard library only.
   --install breeze|gsv   also install this engine at once (the page has buttons for it)
   --model ID             which Breeze model: q8_0 (default, 3.57 GB), q4_k (2.54 GB) or f16 (6.28 GB)
   --source NAME          where models come from: auto (default), huggingface or hf_mirror
-  --samples-only         only the page with its recorded samples
   --no-browser           do not open the page
 """
 import argparse
@@ -42,7 +41,7 @@ def ask(port, method, path, body=None, timeout=30):
 
 class Page(SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.m4a': 'audio/mp4'}
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript'}
 
     def __init__(self, *args, service_port, **options):
         self.service_port = service_port
@@ -53,7 +52,7 @@ class Page(SimpleHTTPRequestHandler):
 
     def handle(self):
         try: super().handle()
-        except ConnectionError: pass  # the browser drops requests for audio it no longer needs
+        except ConnectionError: pass  # the browser closed the page meanwhile
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache')
@@ -120,17 +119,16 @@ def main():
     parser.add_argument('--install', choices=('breeze', 'gsv'))
     parser.add_argument('--model', choices=('q8_0', 'q4_k', 'f16'), default='q8_0')
     parser.add_argument('--source', choices=('auto', 'huggingface', 'hf_mirror'), default='auto')
-    parser.add_argument('--samples-only', action='store_true')
     parser.add_argument('--no-browser', action='store_true')
     args = parser.parse_args()
-    if sys.version_info[:2] != (3, 12) and not args.samples_only:
+    if sys.version_info[:2] != (3, 12):
         sys.exit(f'This is Python {sys.version_info[0]}.{sys.version_info[1]}; the text part of GPT-SoVITS needs Python 3.12: python3.12 demo.py')
     ThreadingHTTPServer.allow_reuse_address = os.name != 'nt'  # on Windows it would let two programs share the port
     try:
         page = ThreadingHTTPServer((HOST, args.port), partial(Page, service_port=args.service_port))
     except OSError:
         sys.exit(f'Port {args.port} is in use. If the tool is open already, go to http://{HOST}:{args.port}')
-    service = None if args.samples_only else start_service(args.service_port)
+    service = start_service(args.service_port)
     done = threading.Event()
     for name in {'SIGINT', 'SIGTERM', 'SIGHUP'} & set(dir(signal)): signal.signal(getattr(signal, name), lambda *_: done.set())
     threading.Thread(target=page.serve_forever, daemon=True).start()

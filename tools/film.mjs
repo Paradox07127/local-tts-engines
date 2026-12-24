@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// Films the real page while both engines speak: docs/media/demo.<language>.gif, the same with sound as .mp4, and the still
-// page.<language>.png.
+// Films the real page while both engines speak: docs/media/demo.<language>.gif and the still page.<language>.png.
 //
-//   node tools/film.mjs zh|en        needs demo.py running with both engines installed, Google Chrome and ffmpeg
+//   node tools/film.mjs zh|en VOICE.wav WORDS     VOICE.wav: 3 to 10 seconds of Chinese; WORDS: what is said in it
+//
+// Needs demo.py running with both engines installed, Google Chrome and ffmpeg.
 //
 // Chrome runs without a window and with a profile of its own. Frames keep the times at which Chrome drew them: nothing is
 // cut, joined or sped up. The page first says the line once off camera, so the film starts and ends on a finished result.
 import {execFileSync, spawn} from 'node:child_process';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -55,15 +56,20 @@ export async function open(url, {width, height, scale = 1, dark = false, mobile 
     close: async () => { chrome.kill(); await new Promise(resolve => chrome.once('exit', resolve)); rmSync(profile, {recursive: true, force: true, maxRetries: 5, retryDelay: 200}); }};
 }
 
-async function film(language) {
+async function film(language, voice, words) {
   const media = fileURLToPath(new URL('../docs/media/', import.meta.url));
   mkdirSync(media, {recursive: true});
-  const page = await open('http://127.0.0.1:48951/', {width: 800, height: 830});
+  const page = await open('http://127.0.0.1:48951/', {width: 800, height: 1010});
   const frames = mkdtempSync(join(tmpdir(), 'frames-'));
   try {
     await page.run(`localStorage.lang = '${language}'; location.reload()`);
     await sleep(2500);
     const speak = `new Promise(async done => { $('both').click(); do await new Promise(r => setTimeout(r, 100)); while (job); done(); })`;
+    const {root} = await page.send('DOM.getDocument');
+    const {nodeId} = await page.send('DOM.querySelector', {nodeId: root.nodeId, selector: '#file'});
+    await page.send('DOM.setFileInputFiles', {nodeId, files: [resolve(voice)]});
+    while (!await page.run('!!mine.clip')) await sleep(50);
+    await page.run(`$('said').value = ${JSON.stringify(words)}; $('said').oninput(); $('said-language').value = 'zh'`);
     await page.run(`$('text').value = ${JSON.stringify(LINES[language])}; $('text').oninput(); ${speak}`);
     const problem = await page.run(`[...document.querySelectorAll('.state.bad')].map(each => each.innerText).join()`);
     if (problem) throw new Error(problem);
@@ -83,10 +89,7 @@ async function film(language) {
       await sleep(language === 'zh' ? 70 : 28);
     }
     await sleep(250);
-    // When each engine's sound began, by the clock the frames are stamped with.
-    await page.run(`$('text').blur(); starts = {}; setInterval(() => {
-      if (playing?.start != null) starts[playing.name] ??= Date.now() / 1000 + playing.start - sound.currentTime;
-    }, 10); ${speak}`);
+    await page.run(`$('text').blur(); ${speak}`);
     await sleep(1300);
     const end = Date.now() / 1000;
     await page.send('Page.stopScreencast');
@@ -97,13 +100,6 @@ async function film(language) {
     const out = join(media, `demo.${language}.gif`);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', join(frames, 'list.txt'), '-vf',
       'fps=12.5,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', out]);
-    const starts = await page.run('starts'), heard = ['breeze', 'gsv'];
-    for (const name of heard) writeFileSync(join(frames, `${name}.wav`),
-      Buffer.from(await page.run(`base64(wav(panes.${name}.clip.pcm, panes.${name}.clip.rate))`), 'base64'));
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', join(frames, 'list.txt'), ...heard.flatMap(name => ['-i', join(frames, `${name}.wav`)]),
-      '-filter_complex', heard.map((name, i) => `[${i + 1}]aresample=48000,adelay=${Math.round(1000 * (starts[name] - shots[0].time))}[${name}];`).join('')
-        + '[breeze][gsv]amix=normalize=0[sound];[0]fps=25,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[picture]',
-      '-map', '[picture]', '-map', '[sound]', '-movflags', '+faststart', out.replace('.gif', '.mp4')]);
     console.log(out, `${shots.length} frames, ${(end - shots[0].time).toFixed(1)} s`,
       await page.run(`JSON.stringify([...document.querySelectorAll('.pane dd')].map(each => each.innerText))`));
   } finally {
@@ -112,4 +108,4 @@ async function film(language) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await film(process.argv[2] === 'en' ? 'en' : 'zh');
+if (process.argv[1] === fileURLToPath(import.meta.url)) await film(...process.argv.slice(2));

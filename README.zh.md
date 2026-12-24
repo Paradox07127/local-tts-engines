@@ -8,30 +8,14 @@
 
 ![在页面里打一句话。Breeze TTS 2 边念边画出波形，接着是 GPT-SoVITS，各自显示多久出第一声。](docs/media/demo.zh.gif)
 
-*M5 Max 上的真实页面，两个引擎已经加载好，没有加速。[同一段录像，带声音](docs/media/demo.zh.mp4) · [静态图](docs/media/page.zh.png)*
-
-### 听一听
-
-| | Breeze TTS 2 | GPT-SoVITS V5 turbo |
-|---|---|---|
-| 中文 | [女声](web/samples/breeze-woman-zh-calm.m4a) · [男声](web/samples/breeze-man-zh-calm.m4a) | [女声](web/samples/gsv-woman-zh-calm.m4a) · [男声](web/samples/gsv-man-zh-calm.m4a) |
-| 英文 | [女声](web/samples/breeze-woman-en-calm.m4a) · [男声](web/samples/breeze-man-en-calm.m4a) | [女声](web/samples/gsv-woman-en-calm.m4a) · [男声](web/samples/gsv-man-en-calm.m4a) |
-| 日文 | – | [女声](web/samples/gsv-woman-ja-calm.m4a) · [男声](web/samples/gsv-man-ja-calm.m4a) |
-| 粤语 | – | [女声](web/samples/gsv-woman-yue-calm.m4a) · [男声](web/samples/gsv-man-yue-calm.m4a) |
-| 开心、生气、惊讶 | [开心](web/samples/breeze-woman-zh-happy.m4a) · [生气](web/samples/breeze-woman-zh-angry.m4a) · [惊讶](web/samples/breeze-woman-zh-surprised.m4a) | – |
-
-- 模型：Breeze TTS 2 的 Q8 版和 GPT-SoVITS V5 turbo，都是社区作者转换的版本。
-- 参考声音：一个[女声](web/samples/voice-woman.wav)、一个[男声](web/samples/voice-man.wav)，说的都是中文。它们由 Breeze 按文字描述生成，不是真人。描述和种子写在 [`samples.json`](web/samples/samples.json)。
-- 全部样音来自 `tools/record.py samples` 的同一次运行，每段的种子随机，没有哪一段换成更好的。
-- 许可：全部是合成语音，按 [BreezeBlue 许可](https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/main/LICENSE)**只能用于研究和非商业用途**。
+*M5 Max 上的真实页面，两个引擎已经加载好，没有加速。这里模仿的是为录像合成的声音。[静态图](docs/media/page.zh.png)*
 
 ## 它能做什么
 
-- 用一段 3 到 10 秒的录音里的声音念你写的话，不用训练。可以在页面里录，也可以选文件。
+- 用一段 3 到 10 秒的录音里的声音念你写的话，不用训练。在页面里录，或者选一个文件：工具不自带任何音色。
 - 边算边播，显示多久出第一声、全部算完用了多久。
 - 让两个引擎先后念同一句话，各自能存成 WAV。
 - 在页面上点按钮就能编译引擎、下载模型。下载能取消，以后接着下。
-- 引擎没运行时，播放录好的示例。
 
 | | Breeze TTS 2 | GPT-SoVITS V5 turbo |
 |---|---|---|
@@ -61,7 +45,6 @@ python3.12 demo.py --install breeze --source hf_mirror
 | `--install breeze`、`--install gsv` | 马上编译这个引擎并下载它的模型 |
 | `--model q8_0`、`q4_k`、`f16` | 用哪个 Breeze 模型（默认 `q8_0`） |
 | `--source auto`、`huggingface`、`hf_mirror` | 从哪里下载模型；`auto` 在连不上 Hugging Face 时改用 hf-mirror.com |
-| `--samples-only` | 只打开页面听示例 |
 
 已经有模型文件时，把 `BREEZE_MODEL_DIR` 和 `GSV_BASE_DIR` 设成它们所在的文件夹。引擎、模型和日志都放在本文件夹的 `.local/` 里，删掉它就全部清除。
 
@@ -141,7 +124,7 @@ python3.12 tests/run.py
 
 ## 许可和来源
 
-我们的代码是 [Apache-2.0](LICENSE)；补丁沿用它所改代码的许可。Breeze 的模型和它生成的所有声音，包括这里的示例，只能用于研究和非商业用途。每份来源、版本和许可列在 [`THIRD_PARTY.md`](THIRD_PARTY.md)（英文）。
+我们的代码是 [Apache-2.0](LICENSE)；补丁沿用它所改代码的许可。Breeze 的模型和它生成的所有声音只能用于研究和非商业用途。仓库里没有任何音色或录音。每份来源、版本和许可列在 [`THIRD_PARTY.md`](THIRD_PARTY.md)（英文）。
 
 本项目和 BreezeBlue、GPT-SoVITS 作者、HoppouAI、KakaruHayate 都没有隶属关系，也没有得到他们的认可。
 

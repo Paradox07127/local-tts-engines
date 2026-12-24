@@ -50,6 +50,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .choices input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .choices input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
 .choices input:disabled + span { color: var(--soft); }
+form[inert] { opacity: 0.45; }
 #mine { display: grid; gap: 10px; background: var(--stage); border-radius: 6px; padding: 14px; }
 #mine p { margin: 0; }
 #mine label { margin: 0; }

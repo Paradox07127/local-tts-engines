@@ -1,22 +1,19 @@
-// The page: live against the voice service that demo.py puts at /api, else on the recorded samples in samples/.
+// The page, on the voice service that demo.py puts at /api.
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids);
   return node;
 };
-const ENGINES = ['breeze', 'gsv'], RATE = 48000, MINE = 'mine';
+const ENGINES = ['breeze', 'gsv'], RATE = 48000;
 let lang = localStorage.lang ?? (navigator.language.startsWith('zh') ? 'zh' : 'en');
 let status = null;       // the service's /status, null while none answers
-let samples;             // samples/samples.json
 let sound = null;        // the AudioContext, made at the first click
 let job = null;          // the speech under way: {abort}
-let typed = null;        // the visitor's words, kept while the samples show theirs
 let playing = null;      // {name, start, from, sources} of the pane that sounds
 const mine = {clip: null, id: null, sent: null};  // the visitor's own voice: WAV bytes, the service's id and what was sent for it
-const uploaded = {};     // sample voice -> the service's id
 const panes = {};
-const pick = {language: lang, voice: null, emotion: 'calm'};
+const pick = {language: lang, emotion: 'calm'};
 
 const t = (key, ...args) => {
   const text = TEXT[lang][key];
@@ -53,40 +50,27 @@ function choices(box, name, options, chosen, onpick) {
   }));
 }
 
-const canSpeak = name => status?.engines[name].languages.includes(pick.language)
-  ?? samples.clips.some(clip => clip.engine === name && clip.language === pick.language);
-
-function sampleFor(name) {
-  const fits = samples.clips.filter(clip => clip.engine === name && clip.language === pick.language);
-  const voice = pick.voice === MINE ? samples.voices[0].id : pick.voice;
-  const emotion = name === 'breeze' ? pick.emotion : 'calm', line = pick.emotion === 'calm' ? 'sentences' : 'tones';
-  return fits.find(clip => clip.voice === voice && clip.emotion === emotion && clip.line === line);
-}
+const canSpeak = name => status?.engines[name].languages.includes(pick.language) ?? true;
 
 function drawChoices() {
-  if (!status && pick.voice === MINE) pick.voice = samples.voices[0].id;
   const again = change => value => {
     change(value);
     drawChoices();
-    if (!status || !$('text').dataset.own) fillText();
-    if (!job) for (const name of ENGINES) panes[name].showSample();
+    if (!$('text').dataset.own) fillText();
+    if (!job) for (const name of ENGINES) panes[name].say(null);
+    drawButtons();
   };
   choices($('languages'), 'language', ['zh', 'en', 'ja', 'yue'].map(value => ({value, label: t('languages')[value]})), pick.language,
     again(value => {
       pick.language = value;
       if (!canSpeak('breeze')) pick.emotion = 'calm';
     }));
-  choices($('voices'), 'voice', [...samples.voices.map(voice => ({value: voice.id, label: t('voices')[voice.id]})),
-    ...(status ? [{value: MINE, label: t('mine')}] : [])], pick.voice, again(value => pick.voice = value));
   choices($('tones'), 'tone', ['calm', 'happy', 'angry', 'surprised'].map(value => ({value, label: t('tones')[value],
     disabled: !canSpeak('breeze')})), pick.emotion, again(value => pick.emotion = value));
-  $('mine').hidden = pick.voice !== MINE;
-  $('text').readOnly = !status;
 }
 
 function fillText() {
-  $('text').value = (sampleFor('breeze') ?? sampleFor('gsv')).text;
-  delete $('text').dataset.own;
+  $('text').value = FIRST_LINES[pick.language];
 }
 
 // ---- sound
@@ -151,7 +135,7 @@ function play(name) {
 class Pane {
   constructor(name) {
     this.name = name;
-    this.clip = null;  // {pcm, rate, first, total, sample, text, language}
+    this.clip = null;  // {pcm, rate, first, total, text, language}
     this.message = null;  // {key, args, bad} over the engine's own state
     this.title = make('h2', {textContent: t('engines')[name]});
     this.state = make('p', {className: 'state'});
@@ -179,21 +163,6 @@ class Pane {
     return (here.find(model => model.id === this.engine.model) ?? here.find(model => model.default) ?? here[0])?.id ?? null;
   }
 
-  async showSample() {
-    const sample = sampleFor(this.name), wanted = this.wanted = {};
-    if (!sample) {
-      this.clip = this.message = null;
-      return drawButtons();
-    }
-    const data = await (await fetch('samples/' + sample.file)).arrayBuffer();
-    const decoded = (await new OfflineAudioContext(1, 1, RATE).decodeAudioData(data)).getChannelData(0);
-    if (this.wanted !== wanted) return;
-    this.message = null;
-    this.clip = {pcm: Int16Array.from(decoded, value => Math.max(-32768, Math.min(32767, value * 32768))), rate: RATE,
-      first: sample.first_s, total: sample.total_s, sample: true, text: sample.text, language: sample.language};
-    drawButtons();
-  }
-
   say(key, bad, ...args) {
     this.message = key && {key, bad, args};
     this.show();
@@ -203,7 +172,7 @@ class Pane {
     this.title.textContent = t('engines')[this.name];
     [t('first'), t('total'), t('length')].forEach((text, i) => this.labels[i].textContent = text);
     const {clip} = this;
-    this.said.textContent = clip ? (clip.sample ? t('sample_of', clip.text) : clip.text) : '';
+    this.said.textContent = clip?.text ?? '';
     this.first.textContent = clip?.first ? seconds(clip.first) : '–';
     this.total.textContent = clip?.total ? seconds(clip.total) : '–';
     this.length.textContent = clip ? seconds(clip.pcm.length / clip.rate) : '–';
@@ -211,8 +180,8 @@ class Pane {
     if (this.message) {
       text = t(this.message.key, ...this.message.args);
       bad = this.message.bad;
-    } else if (!canSpeak(this.name)) text = t('no_language', t('languages')[pick.language]);
-    else if (!status) text = t('recorded');
+    } else if (!status) text = t('off');
+    else if (!canSpeak(this.name)) text = t('no_language', t('languages')[pick.language]);
     else if (this.engine.state === 'failed') {
       text = t('reasons')[this.engine.reason] + '\n' + (this.engine.details ?? '');
       bad = true;
@@ -331,7 +300,6 @@ class Pane {
 
   /** Has the engine say text and plays it as it comes. */
   async speak(text, voice, {language, emotion}, signal) {
-    this.wanted = null;
     this.clip = null;
     if (this.engine.state !== 'ready') {
       this.say('loading');
@@ -404,16 +372,8 @@ async function monoWav(data) {
   return {seconds: heard.duration, peak: one.reduce((most, value) => Math.max(most, Math.abs(value)), 0), wav: wav(Int16Array.from(one, value => Math.max(-1, Math.min(1, value)) * 32767), RATE)};
 }
 
-/** The service's id of the chosen voice, which is sent once. */
+/** The service's id of the visitor's voice, which is sent once. */
 async function voiceId() {
-  if (pick.voice !== MINE) {
-    const voice = samples.voices.find(each => each.id === pick.voice);
-    if (!uploaded[voice.id]) {
-      const {wav: clip} = await monoWav(await (await fetch('samples/' + voice.file)).arrayBuffer());
-      uploaded[voice.id] = (await (await api('/voices', {audio: await base64(clip), text: voice.text, language: voice.language})).json()).id;
-    }
-    return uploaded[voice.id];
-  }
   const text = $('said').value.trim(), language = $('said-language').value, sent = text + '\n' + language;
   if (!mine.clip) throw new Problem('no_clip');
   if (mine.sent !== sent) {
@@ -428,30 +388,7 @@ async function voiceId() {
   return mine.id;
 }
 
-function forgetVoices() {
-  for (const key in uploaded) delete uploaded[key];
-  mine.id = mine.sent = null;
-}
-
 async function speak(names) {
-  if (!status) {  // the recorded samples one after the other
-    job = {abort: silence};
-    drawButtons();
-    try {
-      await wake();
-      for (const name of names.filter(each => panes[each].clip)) {
-        if (!job) break;
-        const now = play(name);
-        now.add(panes[name].clip.pcm, panes[name].clip.rate);
-        now.close();
-        await now.end;
-      }
-    } finally {
-      job = null;
-      drawButtons();
-    }
-    return;
-  }
   const text = $('text').value.trim();
   const control = new AbortController(), picked = {...pick};
   silence();
@@ -467,11 +404,8 @@ async function speak(names) {
   } catch (error) {
     if (error.name === 'AbortError') panes[name].say(null);
     else if (error instanceof Problem) {
-      if (error.message === 'voice') forgetVoices();
-      if (error.message === 'gone') {
-        await lost(error);
-        await Promise.all(ENGINES.map(each => panes[each].showSample())).catch(() => {});  // demo.py may be gone as well
-      }
+      if (error.message === 'voice') mine.id = mine.sent = null;
+      if (error.message === 'gone') await lost(error);
       if (error.message === 'engine') panes[name].say(null);  // its state says why
       else panes[name].say('problem', true, error.message, error.details);
     } else throw error;
@@ -483,9 +417,7 @@ async function speak(names) {
 }
 
 function drawButtons() {
-  const able = ENGINES.filter(name => canSpeak(name) && (status ? panes[name].model : panes[name].clip));
-  $('both').textContent = t(status ? 'both' : 'both_samples');
-  $('both').disabled = !!job || able.length < 1;
+  $('both').disabled = !!job || !ENGINES.some(name => canSpeak(name) && panes[name].model);
   $('halt').disabled = !job;
   for (const name of ENGINES) panes[name].show();
 }
@@ -572,7 +504,7 @@ function translate() {
     $('said-language').value = lang;
   }
   mineSays(null);
-  if (!samples) return;
+  if (!panes.gsv) return;
   for (const name of ENGINES) panes[name].bar = null;
   showMode();
   drawChoices();
@@ -580,30 +512,24 @@ function translate() {
 }
 
 function showMode() {
-  $('mode').textContent = t(status ? 'mode_live' : 'mode_samples');
+  $('mode').textContent = t(status ? 'mode_live' : 'mode_off');
+  $('form').inert = !status;
 }
 
-/** Reads the service's status. Without one the page goes over to the samples. */
+/** Reads the service's status. */
 async function refresh() {
   const had = !!status;
   try {
     status = await (await api('/status', null, 'GET')).json();
   } catch {
     status = null;
-    forgetVoices();
+    mine.id = mine.sent = null;
     recorder?.stop();
   }
   if (had !== !!status) {
     showMode();
     drawChoices();
-    if (!status) {
-      typed = $('text').dataset.own ? $('text').value : null;
-      fillText();
-    } else if (typed !== null) {
-      $('text').value = typed;
-      $('text').dataset.own = '1';
-    }
-    if (!job) for (const name of ENGINES) panes[name].showSample();
+    if (!job) for (const name of ENGINES) panes[name].message = null;
   }
   drawButtons();
 }
@@ -614,13 +540,10 @@ function lost(error) {
 }
 
 async function begin() {
-  samples = await (await fetch('samples/samples.json')).json();
-  pick.voice = samples.voices[0].id;
   for (const name of ENGINES) panes[name] = new Pane(name);
   translate();
   fillText();
   await refresh();
-  for (const name of ENGINES) panes[name].showSample();
   const watch = () => setTimeout(async () => {
     if (!job && !document.hidden) await refresh();
     watch();
@@ -630,9 +553,9 @@ async function begin() {
 
 $('form').onsubmit = event => {
   event.preventDefault();
-  speak(ENGINES.filter(name => canSpeak(name) && (!status || panes[name].model)));
+  speak(ENGINES.filter(name => canSpeak(name) && panes[name].model));
 };
-$('halt').onclick = () => { job?.abort(); if (!status) job = null; };
+$('halt').onclick = () => job?.abort();
 $('text').oninput = () => $('text').dataset.own = '1';
 $('said').oninput = () => $('said').dataset.own = '1';
 $('record').onclick = record;
@@ -643,7 +566,7 @@ $('file').onchange = async () => {
   if (file) takeVoice(await file.arrayBuffer());
 };
 $('language').onclick = () => { localStorage.lang = lang = lang === 'zh' ? 'en' : 'zh'; translate(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !job && samples) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !job && panes.gsv) refresh(); });
 addEventListener('resize', () => ENGINES.forEach(name => panes[name]?.draw()));
 matchMedia('(prefers-color-scheme: dark)').onchange = () => ENGINES.forEach(name => panes[name]?.draw());
 begin();

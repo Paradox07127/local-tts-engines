@@ -28,11 +28,10 @@
     <form id="form">
       <div><label for="text" data-t="text"></label><textarea id="text" rows="4"></textarea></div>
       <fieldset><legend data-t="spoken"></legend><div class="choices" id="languages"></div></fieldset>
-      <fieldset><legend data-t="voice"></legend><div class="choices" id="voices"></div></fieldset>
-      <div id="mine" hidden>
+      <fieldset><legend data-t="voice"></legend><div id="mine">
         <p data-t="consent"></p>
         <label for="said" data-t="said"></label>
-        <textarea id="said" rows="2"></textarea>
+        <textarea id="said" rows="3"></textarea>
         <div class="bar">
           <select id="said-language" data-label="said_language"></select>
           <button id="record" type="button"></button>
@@ -41,7 +40,7 @@
         </div>
         <audio id="heard" controls hidden></audio>
         <p id="mine-state" role="status"></p>
-      </div>
+      </div></fieldset>
       <fieldset id="tones-set"><legend data-t="tone"></legend><div class="choices" id="tones"></div></fieldset>
       <div class="bar">
         <button id="both" type="submit" class="main" data-t="both"></button>

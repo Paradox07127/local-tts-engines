@@ -8,30 +8,14 @@ Two voice-cloning speech engines, **Breeze TTS 2** and **GPT-SoVITS**, side by s
 
 ![A sentence is typed into the page. The waveform of Breeze TTS 2 grows while it speaks, then that of GPT-SoVITS; each shows after how long its first sound came.](docs/media/demo.en.gif)
 
-*The page on an M5 Max, both engines already loaded, at real speed. [The same film with sound](docs/media/demo.en.mp4) · [still picture](docs/media/page.en.png)*
-
-### Listen
-
-| | Breeze TTS 2 | GPT-SoVITS V5 turbo |
-|---|---|---|
-| Chinese | [woman](web/samples/breeze-woman-zh-calm.m4a) · [man](web/samples/breeze-man-zh-calm.m4a) | [woman](web/samples/gsv-woman-zh-calm.m4a) · [man](web/samples/gsv-man-zh-calm.m4a) |
-| English | [woman](web/samples/breeze-woman-en-calm.m4a) · [man](web/samples/breeze-man-en-calm.m4a) | [woman](web/samples/gsv-woman-en-calm.m4a) · [man](web/samples/gsv-man-en-calm.m4a) |
-| Japanese | – | [woman](web/samples/gsv-woman-ja-calm.m4a) · [man](web/samples/gsv-man-ja-calm.m4a) |
-| Cantonese | – | [woman](web/samples/gsv-woman-yue-calm.m4a) · [man](web/samples/gsv-man-yue-calm.m4a) |
-| Happy, angry, surprised | [happy](web/samples/breeze-woman-en-happy.m4a) · [angry](web/samples/breeze-woman-en-angry.m4a) · [surprised](web/samples/breeze-woman-en-surprised.m4a) | – |
-
-- Models: Breeze TTS 2 in Q8, and GPT-SoVITS V5 turbo, both as converted by members of the community.
-- Reference voices: a [woman](web/samples/voice-woman.wav) and a [man](web/samples/voice-man.wav), both speaking Chinese. Breeze made them from a written description; they are no real people. The descriptions and seeds are in [`samples.json`](web/samples/samples.json).
-- All clips come from one run of `tools/record.py samples`, with a random seed each. None was replaced by a better one.
-- Licence: all of them are synthetic speech for **research and non-commercial use only**, under the [BreezeBlue licence](https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/main/LICENSE).
+*The page on an M5 Max, both engines already loaded, at real speed. The voice copied here is a synthetic one made for the film. [Still picture](docs/media/page.en.png)*
 
 ## What it does
 
-- Says your text in the voice of a recording of 3 to 10 seconds, without training. You can record in the page or choose a file.
+- Says your text in the voice of a recording of 3 to 10 seconds, without training. You record in the page or choose a file: the tool brings no voices of its own.
 - Plays while it computes, and shows when the first sound came and how long everything took.
 - Lets both engines say the same line one after the other, and saves each as WAV.
 - Compiles the engines and downloads the models from buttons in the page. Downloads can be cancelled and go on later.
-- Shows its recorded samples when no engine runs.
 
 | | Breeze TTS 2 | GPT-SoVITS V5 turbo |
 |---|---|---|
@@ -61,7 +45,6 @@ python3.12 demo.py --install breeze --source hf_mirror
 | `--install breeze`, `--install gsv` | compile the engine and download its model at once |
 | `--model q8_0`, `q4_k`, `f16` | which Breeze model (`q8_0` by default) |
 | `--source auto`, `huggingface`, `hf_mirror` | where models come from; `auto` takes hf-mirror.com when Hugging Face does not answer |
-| `--samples-only` | only the page with its samples |
 
 To use model files you already have, set `BREEZE_MODEL_DIR` and `GSV_BASE_DIR` to their folders. Engines, models and logs go to `.local/` in this folder; delete it to remove everything.
 
@@ -141,7 +124,7 @@ Tests that need an engine or a model that is not there are skipped and say so. T
 
 ## Licence and sources
 
-Our code is under [Apache-2.0](LICENSE); the patches take the licence of the code they change. The Breeze model and all sound it makes, the samples here included, are for research and non-commercial use only. [`THIRD_PARTY.md`](THIRD_PARTY.md) lists every source, version and licence.
+Our code is under [Apache-2.0](LICENSE); the patches take the licence of the code they change. The Breeze model and all sound it makes are for research and non-commercial use only. No voices or sound recordings are in this repository. [`THIRD_PARTY.md`](THIRD_PARTY.md) lists every source, version and licence.
 
 This project is not affiliated with or endorsed by BreezeBlue, the GPT-SoVITS authors, HoppouAI or KakaruHayate.
 

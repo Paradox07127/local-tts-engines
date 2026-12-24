@@ -4,7 +4,7 @@ Times: *first sound* runs from the request to the first audio data, *compute per
 
 ## This version, Mac
 
-`bench/mac-m5-max-2026-12-24.json` holds every run. It was made with `python3.12 tools/record.py measure OUT.json` against a running `demo.py`: the engines built from this repository, one at a time, the sample voice `web/samples/voice-woman.wav`, 15 Chinese sentences (`timed` in `tools/lines.json`: five each of about 1.3, 3.3 and 14 seconds), each said once, after one that does not count, nothing played. Memory is what the macOS `footprint` tool gives, which includes memory used by the graphics part. Other work ran on the machine; the load averages are in the file.
+`bench/mac-m5-max-2026-12-24.json` holds every run. It was made with `tools/measure.py` against a running `demo.py`: the engines built from this repository, one at a time, one synthetic Chinese woman's voice of 4.7 seconds (not in this repository), 15 Chinese sentences (`tools/measure.json`: five each of about 1.3, 3.3 and 14 seconds), each said once, after one that does not count, nothing played. Memory is what the macOS `footprint` tool gives, which includes memory used by the graphics part. Other work ran on the machine; the load averages are in the file.
 
 ## Earlier builds
 

@@ -30,8 +30,8 @@ Both sets are conversions by members of the community, not the official files. W
 | GPT-SoVITS V5 turbo (GGUF) with its text models | [KakaruHayate/GSV.CPP](https://huggingface.co/KakaruHayate/GSV.CPP) at `9bee803`, converted from GPT-SoVITS's weights | MIT by its model card; the G2PW model in it is Apache-2.0, and `lid.176.bin` is [fastText's language identification model](https://fasttext.cc/docs/en/language-identification.html), CC BY-SA 3.0 |
 | Japanese dictionary | [open_jtalk](https://github.com/r9y9/open_jtalk) v1.11.1 | BSD-style, in its `COPYING` |
 
-## Sample recordings in `web/samples/` and `docs/media/`
+## Notice
 
-All were made by us with the two engines. The two sample voices were made by Breeze TTS 2 from a written description (`made_with` in `samples.json`); they are no real people. Every other recording uses one of them as its reference. **All of them, those of GPT-SoVITS included, are for research and non-commercial use only**, under the BreezeBlue licence above. They are synthetic speech.
+No voices and no sound recordings are in this repository.
 
 Breeze TTS 2 is licensed under the BreezeBlue Research and Non-Commercial License Agreement. Copyright (c) 2026 RESONIA, INC. All Rights Reserved.
