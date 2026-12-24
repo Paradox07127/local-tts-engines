@@ -119,7 +119,7 @@ def fetch(url, file, stop, progress):
                 with file.partial.open('ab' if resumed else 'wb') as out:
                     while done < file.bytes:
                         if stop.is_set(): raise Cancelled
-                        block = response.read(min(CHUNK, file.bytes - done))
+                        block = response.read1(min(CHUNK, file.bytes - done))
                         if not block: raise OSError('the connection ended early')
                         out.write(block)
                         done += len(block)

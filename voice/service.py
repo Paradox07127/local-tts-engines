@@ -168,12 +168,12 @@ class Engine:
     def __init__(self, name, voices):
         self.name, self.voices = name, voices
         self.state, self.reason, self.details, self.model = 'stopped', None, None, None
-        self.procs, self.port, self.token = [], None, None
+        self.procs, self.port, self.token = {}, None, None  # name of its log -> process
         self.lock, self.speaking, self.run = threading.Lock(), threading.Lock(), 0
 
     def status(self):
         with self.lock:
-            if self.state == 'ready' and any(proc.poll() is not None for proc in self.procs):
+            if self.state == 'ready' and any(proc.poll() is not None for proc in self.procs.values()):
                 self.end('failed', 'stopped_itself')
             return {'state': self.state, 'reason': self.reason, 'details': self.details, 'model': self.model}
 
@@ -184,7 +184,12 @@ class Engine:
             self.end('starting')
             self.model = model
             LOGS.mkdir(parents=True, exist_ok=True)
-            self.procs, checks = (self.breeze if self.name == 'breeze' else self.gsv)(model)
+            try:
+                checks = (self.breeze if self.name == 'breeze' else self.gsv)(model)
+            except OSError as error:
+                self.end('failed', 'stopped_itself')
+                self.details = str(error)
+                return
             threading.Thread(target=self.await_ready, args=(self.run, checks), daemon=True).start()
 
     def stop(self):
@@ -192,18 +197,19 @@ class Engine:
 
     def end(self, state, reason=None):
         """Ends the processes; the lock is held."""
-        details = tail(LOGS / f'{self.name}.log') if reason else None
-        for proc in reversed(self.procs): terminate(proc)
+        ended = next((log for log, proc in self.procs.items() if proc.poll() is not None), self.name)
+        details = tail(LOGS / f'{ended}.log') if reason else None
+        for proc in reversed(self.procs.values()): terminate(proc)
         self.run += 1
-        self.procs, self.state, self.reason, self.details = [], state, reason, details
+        self.procs, self.state, self.reason, self.details = {}, state, reason, details
 
     def breeze(self, model):
         self.port, self.token = free_port(), secrets.token_urlsafe(24)
         with (LOGS / 'breeze.log').open('wb') as log:
-            server = spawn([str(engines.built('breeze')), str(models.breeze_file(model).path), '--host', HOST, '--port', str(self.port),
+            self.procs['breeze'] = spawn([str(engines.built('breeze')), str(models.breeze_file(model).path), '--host', HOST, '--port', str(self.port),
                             '--ws-port', '-1', '--split-chars', '0', '--parallel', '1', '--token', self.token,
                             '--parent-pid', str(os.getpid())], log, cwd=self.voices)
-        return [server], [(self.port, lambda body: body.get('loaded') is True)]
+        return [(self.port, lambda body: body.get('loaded') is True)]
 
     def gsv(self, model):
         python, script = engines.text_frontend()
@@ -212,14 +218,14 @@ class Engine:
                **models.text_environment()}
         server = str(engines.built('gsv'))
         with (LOGS / 'gsv.log').open('wb') as log, (LOGS / 'gsv-text.log').open('wb') as text_log:
-            text = spawn([str(python), '-I', '-B', '-X', 'utf8', str(script), '--host', HOST, '--port', str(text_port),
+            self.procs['gsv-text'] = spawn([str(python), '-I', '-B', '-X', 'utf8', str(script), '--host', HOST, '--port', str(text_port),
                           '--parent-pid', str(os.getpid())], text_log, env=env, cwd=self.voices)
-            speech = spawn([server, '--models', str(models.GSV_DIR), '--device', gsv_device(server), '--host', HOST,
+            self.procs['gsv'] = spawn([server, '--models', str(models.GSV_DIR), '--device', gsv_device(server), '--host', HOST,
                             '--port', str(self.port), '--sidecar', f'{HOST}:{text_port}', '--token', self.token,
                             '--allow-path', str(self.voices), '--log-dir', str(LOGS), '--parent-pid', str(os.getpid())],
                            log, env=env, cwd=self.voices)
-        return [text, speech], [(text_port, lambda body: body.get('ready') is True),
-                                (self.port, lambda body: body.get('engine') == 'ready' and body.get('sidecar') is True)]
+        return [(text_port, lambda body: body.get('ready') is True),
+                (self.port, lambda body: body.get('engine') == 'ready' and body.get('sidecar') is True)]
 
     def await_ready(self, run, checks):
         deadline = time.monotonic() + READY_S
@@ -227,7 +233,7 @@ class Engine:
             while True:
                 with self.lock:
                     if self.run != run: return  # stopped or started again
-                    if any(proc.poll() is not None for proc in self.procs): return self.end('failed', 'stopped_itself')
+                    if any(proc.poll() is not None for proc in self.procs.values()): return self.end('failed', 'stopped_itself')
                     if time.monotonic() > deadline: return self.end('failed', 'too_slow')
                 if ready(self.health(port)): break
                 time.sleep(0.1)
@@ -299,6 +305,7 @@ def installed(engine, model):
 
 class Service(ThreadingHTTPServer):
     daemon_threads = True
+    allow_reuse_address = os.name != 'nt'  # on Windows it would let two programs share the port
 
     def __init__(self, port):
         super().__init__((HOST, port), Handler)
@@ -464,7 +471,7 @@ def main():
     args = parser.parse_args()
     service = Service(args.port)
     done = threading.Event()
-    for name in (signal.SIGINT, signal.SIGTERM): signal.signal(name, lambda *_: done.set())
+    for name in {'SIGINT', 'SIGTERM', 'SIGHUP'} & set(dir(signal)): signal.signal(getattr(signal, name), lambda *_: done.set())
     if args.with_parent: threading.Thread(target=lambda: (sys.stdin.read(), done.set()), daemon=True).start()
     threading.Thread(target=service.serve_forever, daemon=True).start()
     print(f'http://{HOST}:{args.port}', flush=True)
