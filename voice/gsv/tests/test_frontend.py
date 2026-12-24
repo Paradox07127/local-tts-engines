@@ -1,6 +1,5 @@
-"""Stage the app's text service and run its offline speech checks; skipped without the frontend runtime
-or its files in the voice base."""
-import hashlib
+"""Stage the text front end and run its offline speech checks; skipped without the Python packages voice/engines.py installs
+for it or its files among the base models."""
 import json
 import os
 from pathlib import Path
@@ -15,9 +14,9 @@ import urllib.request
 from support import MANIFEST, REPO, base_dir, free_port
 
 sys.path.insert(0, str(REPO / 'voice' / 'gsv'))
+import engines  # noqa: E402
 import stage_frontend  # noqa: E402
 
-VOICE_LOCK = 'app/packaging/requirements-voice-frontend.lock'
 BLOCKED = 'SIDECAR-NETWORK-BLOCKED'
 SENTENCES = {'zh': ('今天的巡检路线已经整理好了，我们出发吧。', 'zh'),
              'ja': ('こんにちは、今日はいい天気ですね。', 'ja'),
@@ -58,22 +57,11 @@ runpy.run_path(_script, run_name='__main__')
 '''
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for block in iter(lambda: f.read(1 << 22), b''):
-            h.update(block)
-    return h.hexdigest()
-
-
 def frontend_site():
-    if os.environ.get('GSV_FRONTEND_SITE'):
-        return Path(os.environ['GSV_FRONTEND_SITE'])
-    want = sha256_file(REPO / VOICE_LOCK)
-    for manifest in sorted((REPO / '.local' / 'cache' / 'personal-agent-runtime').glob('*/manifest.json')):
-        if json.loads(manifest.read_text(encoding='utf-8')).get('locks', {}).get(VOICE_LOCK) == want:
-            return manifest.parent / 'voice-site'
-    return None
+    """The site-packages of the text front end's venv, None until voice/engines.py has prepared it."""
+    found = engines.text_frontend()
+    if found is None: return None
+    return next(found[0].parents[1].glob('[Ll]ib/**/site-packages'))
 
 
 def sidecar_env(base, tmp, nltk_data):
@@ -91,7 +79,7 @@ def sidecar_env(base, tmp, nltk_data):
 
 
 class Sidecar:
-    """text_sidecar.py of a staged tree, run as gsv_cpp_proc.py runs it (-I -B -X utf8, cwd a work directory)."""
+    """text_sidecar.py of a staged tree, run as voice/service.py runs it (-I -B -X utf8, cwd a work directory)."""
 
     def __init__(self, tree, site, env, work):
         self.port = free_port()
@@ -157,14 +145,14 @@ class OfflineSidecarTest(unittest.TestCase):
     def setUpClass(cls):
         site = frontend_site()
         if site is None:
-            raise unittest.SkipTest(f'no voice-site with {VOICE_LOCK}; set GSV_FRONTEND_SITE or prepare the runtime')
+            raise unittest.SkipTest('the text front end is not prepared: python3.12 -I voice/engines.py text')
         base = base_dir()
         missing = [name for f in MANIFEST['files'] if f['name'].startswith('frontend/')
                    and not (base / (name := f.get('unpack', f['name']))).exists()]
         if missing:
             raise unittest.SkipTest(f'no {missing[0]} in {base}')
         tmp = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
-        tree = stage_frontend.stage(tmp / 'Agentic Complex 测试' / 'text-frontend')
+        tree = stage_frontend.stage(tmp / '语音 测试' / 'text-frontend')
         set_writable(tree, False)
         cls.addClassCleanup(set_writable, tree, True)
         cls.sidecar = Sidecar(tree, site, sidecar_env(base, tmp, base / 'nltk_data'), tmp / 'work')

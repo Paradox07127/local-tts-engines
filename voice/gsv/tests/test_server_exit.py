@@ -2,9 +2,8 @@
 reports that and exits 1, not an abort; asked to exit over /control it is gone within seconds, not after its job janitor's
 sleep. And the text it sends its sidecar carries upstream GPT-SoVITS's punctuation.
 
-gsv_server is what voice/gsv/build.py builds from the current lock.json (tools/release/build_components.py's cache,
-built on first use). The models come from GSV_BASE_DIR, else from the installed app's voice base for agentd's base
-manifest. They are used in place (gsv_server only reads them), on the CPU device so the exit path is tested apart from
+gsv_server is what voice/engines.py builds from the current lock.json; without it the tests are skipped, saying so. The
+models come from GSV_BASE_DIR, else from where voice/models.py downloads them. They are used in place (gsv_server only reads them), on the CPU device so the exit path is tested apart from
 Metal's buffer accounting; the failed load runs on the GPU, as ggml-metal aborts at exit while any buffer of the freed
 models is still allocated. macOS only; skipped without the files.
 """
@@ -23,7 +22,8 @@ import unittest
 import urllib.request
 import wave
 
-from support import MANIFEST, REPO, base_dir, free_port
+from support import MANIFEST, base_dir, free_port
+import engines
 
 # What gsv_server's default voice loads.
 MODELS = tuple(entry['name'] for entry in MANIFEST['files']
@@ -33,15 +33,17 @@ MISSING = 'gsv-dit-f16all.gguf'
 LOADED = ('gsv-refcode.gguf', 'gsv-cond-f16.gguf', 'resampy_kaiser_best.bin', 'gsv-bert-f16.gguf', 'gsv-ar-q8.gguf')
 
 
+def built_server(test):
+    return engines.built('gsv') or test.skipTest('gsv_server is not built: python3.12 -I voice/engines.py gsv')
+
+
 @unittest.skipUnless(sys.platform == 'darwin', 'the exits are tested on macOS only')
 class FailedLoadExitTest(unittest.TestCase):
     def test_missing_dit_exits_1(self):
         base = base_dir()
         if not all((base / name).is_file() for name in LOADED):
             self.skipTest(f'no base model files in {base}')
-        sys.path.insert(0, str(REPO / 'tools/release'))
-        import build_components
-        server = build_components.gsv_server_macos()
+        server = built_server(self)
         with tempfile.TemporaryDirectory() as tmp:
             models = Path(tmp) / 'models'
             models.mkdir()
@@ -61,9 +63,7 @@ class ServerExitTest(unittest.TestCase):
         self.base = base_dir()
         if not all((self.base / name).is_file() for name in MODELS):
             self.skipTest(f'no base model files in {self.base}')
-        sys.path.insert(0, str(REPO / 'tools/release'))
-        import build_components
-        self.server = build_components.gsv_server_macos()
+        self.server = built_server(self)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)

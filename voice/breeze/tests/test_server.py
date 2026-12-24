@@ -1,11 +1,9 @@
-"""Exercise the packaged Breeze server on loopback. Device discovery needs no model.
-The model is the main checkout's, or BREEZE_MODEL's; BREEZE_REFERENCE and BREEZE_REFERENCE_TEXT name the reference clip.
-"""
+"""Exercise breeze-server on loopback, as voice/engines.py builds it. Skipped, with the reason, without the engine or its
+default model (voice/models.py says where the model is looked for). The reference clip is one of the sample voices in web/."""
 from array import array
 import http.client
 import json
 import math
-import os
 from pathlib import Path
 import re
 import secrets
@@ -17,25 +15,20 @@ import time
 import unittest
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / 'tools/release'))
-import build_components  # noqa: E402
+sys.path.insert(0, str(REPO / 'voice'))
+import engines  # noqa: E402
+import models  # noqa: E402
 
-MAIN = Path(subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=REPO,
-                                    text=True, encoding='utf-8').strip()).parent
-MODEL = Path(os.environ.get('BREEZE_MODEL')
-             or str(MAIN / '.local/cache/breeze-runtimes/breeze-tts-2-cpp/models/breeze-tts-2-q8_0.gguf'))
-REFERENCE = Path(os.environ.get('BREEZE_REFERENCE') or 'BREEZE_REFERENCE')
-REFERENCE_TEXT = os.environ.get('BREEZE_REFERENCE_TEXT', '')
-BUILDS = {'darwin': build_components.breeze_server_macos, 'win32': build_components.breeze_server_windows}
-NOT_BUILT = 'Breeze server builds are available on macOS and Windows only'
+SERVER = engines.built('breeze')
+MODEL = models.breeze_file(models.DEFAULT_BREEZE).path
+SAMPLES = REPO / 'web/samples'
+VOICE = json.loads((SAMPLES / 'samples.json').read_text(encoding='utf-8'))['voices'][0]
+REFERENCE, REFERENCE_TEXT = SAMPLES / VOICE['file'], VOICE['text']
+NOT_BUILT = 'breeze-server is not built: python3.12 -I voice/engines.py breeze'
 # The server's log: "backend: MTL0, sample rate: 24000" once loaded, "N frames in M flushes, ..." after each generation.
 BACKEND = re.compile(r'^backend: ([^,]+),', re.M)
 FLUSHES = re.compile(r'^\s*\d+ frames in (\d+) flushes', re.M)
 GPU_BACKENDS = {'darwin': 'MTL', 'win32': 'Vulkan'}
-
-
-def server_binary():
-    return BUILDS[sys.platform]()
 
 
 def free_port():
@@ -67,7 +60,7 @@ class Server:
         self.log = self.dir / 'server.log'
         with self.log.open('wb') as out:
             self.proc = subprocess.Popen(
-                [str(server_binary()), str(MODEL), '--host', '127.0.0.1', '--port', str(self.port), '--ws-port', '-1',
+                [str(SERVER), str(MODEL), '--host', '127.0.0.1', '--port', str(self.port), '--ws-port', '-1',
                  '--split-chars', '0', '--parallel', '1', '--token', self.token, *args],
                 stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, cwd=self.dir)
         test.addClassCleanup(self.stop)
@@ -111,8 +104,8 @@ class Server:
                 self.proc.wait(15)
 
 
-@unittest.skipUnless(sys.platform in BUILDS, NOT_BUILT)
-@unittest.skipUnless(MODEL.is_file(), f'Breeze server requires a model at {MODEL}')
+@unittest.skipUnless(SERVER, NOT_BUILT)
+@unittest.skipUnless(MODEL.is_file(), f'no model at {MODEL}')
 class ServerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -132,9 +125,8 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(json.loads(health)['loaded'], 'an unauthorized /v1/unload unloaded the model')
 
 
-@unittest.skipUnless(sys.platform in BUILDS, NOT_BUILT)
-@unittest.skipUnless(MODEL.is_file(), f'Breeze server requires a model at {MODEL}')
-@unittest.skipUnless(REFERENCE.is_file(), f'Speech test requires a reference clip at {REFERENCE}')
+@unittest.skipUnless(SERVER, NOT_BUILT)
+@unittest.skipUnless(MODEL.is_file(), f'no model at {MODEL}')
 class StreamTest(unittest.TestCase):
     def speak(self, *args):
         """(PCM, vocoder flushes, ggml backend) of one line from a server started with args, which is stopped after it."""
@@ -168,8 +160,8 @@ class StreamTest(unittest.TestCase):
         self.assertLess(worst[0], 1, f'the error outweighs the speech at {worst[1] / 24000:.2f} s')
 
 
-@unittest.skipUnless(sys.platform in BUILDS, NOT_BUILT)
-@unittest.skipUnless(MODEL.is_file(), f'Breeze server requires a model at {MODEL}')
+@unittest.skipUnless(SERVER, NOT_BUILT)
+@unittest.skipUnless(MODEL.is_file(), f'no model at {MODEL}')
 class ParentExitTest(unittest.TestCase):
     def test_exits_once_its_parent_is_gone(self):
         parent = subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(600)'])
