@@ -1,5 +1,5 @@
 """Exercise breeze-server on loopback, as voice/engines.py builds it. Skipped, with the reason, without the engine or its
-default model (voice/models.py says where the model is looked for). The reference clip is one of the sample voices in web/."""
+default model (voice/models.py says where the model is looked for)."""
 from array import array
 import http.client
 import json
@@ -21,9 +21,6 @@ import models  # noqa: E402
 
 SERVER = engines.built('breeze')
 MODEL = models.breeze_file(models.DEFAULT_BREEZE).path
-SAMPLES = REPO / 'web/samples'
-VOICE = json.loads((SAMPLES / 'samples.json').read_text(encoding='utf-8'))['voices'][0]
-REFERENCE, REFERENCE_TEXT = SAMPLES / VOICE['file'], VOICE['text']
 NOT_BUILT = 'breeze-server is not built: python3.12 -I voice/engines.py breeze'
 # The server's log: "backend: MTL0, sample rate: 24000" once loaded, "N frames in M flushes, ..." after each generation.
 BACKEND = re.compile(r'^backend: ([^,]+),', re.M)
@@ -132,9 +129,8 @@ class StreamTest(unittest.TestCase):
         """(PCM, vocoder flushes, ggml backend) of one line from a server started with args, which is stopped after it."""
         server = Server(self, *args)
         server.wait_loaded()
-        body, content_type = form({'text': '今天的工作都做完了吗？要不要休息一下。', 'instruction': '',
-                                   'ref_text': REFERENCE_TEXT, 'seed': '7'},
-                                  {'ref_audio': ('reference.wav', REFERENCE.read_bytes())})
+        body, content_type = form({'text': '今天的工作都做完了吗？要不要休息一下。', 'seed': '7', 'cfg_scale': '2',
+                                   'instruction': '一位三十岁左右的女性，声音温和清晰，语速适中。'}, {})  # a voice by description needs no recording
         status, _, pcm = server.request('POST', '/v1/audio/speech', server.token, body, content_type)
         server.stop()
         self.assertEqual(status, 200, pcm[:300])
