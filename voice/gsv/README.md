@@ -12,6 +12,7 @@ Patches, applied after gsv.cpp's own ggml patch:
 - `0001` (llama.cpp): Metal `supports_op` accepts IM2COL_FAST_1D under the stock IM2COL rule; the upstream patch already routes it to the stock im2col kernel, but without this entry Metal aborts with `unsupported op 'IM2COL_FAST_1D'`.
 - `0008` (llama.cpp): the Metal kernels are compiled at build time into two libraries embedded in the binary: one for macOS 15 and later, and one with the tensor API kernels (macOS 26, M5) that replace the first's of the same name. ggml compiled its embedded source on the user's Mac at the first start; it still does, with one log line, when the system refuses a compiled library.
 - `0002` (gsv.cpp):
+  - `src/gsv_hubert.cpp`: the CPU convolution's buffer has room for its whole last block; upstream reads past its end.
   - `src/gsv_ops.h`: LAYERNORM_AFFINE, ADD_ACT and CONV_DIRECT_1D are emitted only when the backend supports them; otherwise the same math is built from stock ops (norm/mul/add, add + relu/gelu_erf/mish, im2col + mul_mat + bias/residual + leaky/tanh). Used by DiT, HuBERT and the vocoder; AR and BERT already had their own fallback.
   - `gsv_hubert.cpp`: a portable loop for the host pos_conv, whose AVX2 intrinsics do not compile on arm64.
   - `CMakeLists.txt`: `GGML_VULKAN` is a default, not forced, and a Metal build links ggml-metal.

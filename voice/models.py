@@ -37,7 +37,7 @@ class Cancelled(Exception):
 
 
 class Failed(Exception):
-    """args: a reason ('disk_space', 'download', 'sha256', 'unpack' and service.py's own), then details."""
+    """args: a reason ('disk_space', 'other_file', 'download', 'sha256', 'unpack' and service.py's own), then details."""
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,9 @@ def fetch(url, file, stop, progress):
         if failures and stop.wait(2 ** (failures - 1)): raise Cancelled
         try:
             request = urllib.request.Request(url, headers={'Range': f'bytes={have}-'} if have else {})
+            if stop.is_set(): raise Cancelled
             with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+                if stop.is_set(): raise Cancelled  # before a 200 answer empties the partial
                 start = re.match(r'bytes (\d+)-', response.headers.get('Content-Range') or '')
                 resumed = response.status == 206 and start and int(start[1]) == have
                 # A server that ignores Range sends the whole file with 200; any other range cannot be appended.
@@ -144,7 +146,10 @@ def digest(path, stop):
 def unpack(file):
     file.unpack.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.unpack-', dir=file.unpack.parent) as temporary:
-        with tarfile.open(file.partial, 'r:gz') as archive: archive.extractall(temporary, filter='data')
+        try:
+            with tarfile.open(file.partial, 'r:gz') as archive: archive.extractall(temporary, filter='data')
+        except tarfile.TarError as error:
+            raise Failed('unpack', file.path.name, error)
         tops = list(Path(temporary).iterdir())
         if len(tops) != 1: raise Failed('unpack', file.path.name)
         os.replace(tops[0], file.unpack)
@@ -156,6 +161,8 @@ def download(wanted, source, stop, progress):
     'verify'."""
     missing = [file for file in wanted if not file.here()]
     if not missing: return
+    # A file here has its name only once it is complete, so another one of that name is the user's own.
+    if other := next((file.path for file in missing if not file.unpack and file.path.exists()), None): raise Failed('other_file', other)
     for file in missing: file.path.parent.mkdir(parents=True, exist_ok=True)
     total, before = sum(file.bytes for file in missing), 0
     left = sum(file.bytes - min(size(file.partial), file.bytes) for file in missing)

@@ -105,6 +105,27 @@ class DownloadTest(unittest.TestCase):
         self.download(file)
         self.assertEqual(file.path.read_bytes(), DATA)
 
+    def test_stopping_before_a_server_without_ranges_answers_keeps_what_came(self):
+        file = self.file()
+        file.path.parent.mkdir(parents=True, exist_ok=True)
+        file.partial.write_bytes(DATA[:1000])
+        self.stop.set()
+        with self.assertRaises(models.Cancelled): self.download(file)
+        self.assertEqual(file.partial.stat().st_size, 1000)
+
+    def test_a_file_of_the_users_own_is_left_alone(self):
+        file = self.file()
+        file.path.parent.mkdir(parents=True, exist_ok=True)
+        file.path.write_bytes(b'mine')
+        with self.assertRaises(models.Failed) as failed: self.download(file)
+        self.assertEqual(failed.exception.args[0], 'other_file')
+        self.assertEqual(file.path.read_bytes(), b'mine')
+
+    def test_an_archive_that_cannot_be_unpacked_is_told(self):
+        Files.body = b'no archive at all'
+        with self.assertRaises(models.Failed) as failed: self.download(self.file(Files.body, self.root / 'words'))
+        self.assertEqual(failed.exception.args[0], 'unpack')
+
     def test_full_disk(self):
         with mock.patch.object(models.shutil, 'disk_usage', return_value=mock.Mock(free=1 << 20)):
             with self.assertRaises(models.Failed) as failed: self.download(self.file())

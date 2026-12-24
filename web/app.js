@@ -116,7 +116,7 @@ function play(name) {
     const source = sound.createBufferSource();
     source.buffer = toBuffer(part, rate);
     source.connect(sound.destination);
-    next = Math.max(next, sound.currentTime + 0.05);  // a chunk that comes late starts late, not over the one before
+    if (next <= sound.currentTime) next = sound.currentTime + 0.05;  // the first chunk, or one that came after the last was over
     mineNow.start ??= next;
     source.start(next);
     next += source.buffer.duration;
@@ -388,6 +388,11 @@ async function voiceId() {
   return mine.id;
 }
 
+function failed(name, error) {
+  if (error.message === 'engine') panes[name].say(null);  // its state says why
+  else panes[name].say('problem', true, error.message, error.details);
+}
+
 async function speak(names) {
   const text = $('text').value.trim();
   const control = new AbortController(), picked = {...pick};
@@ -400,14 +405,20 @@ async function speak(names) {
     if (!text) throw new Problem('text');
     if (text.length > status.max_text) throw new Problem('text');
     const voice = await voiceId();
-    for (name of names) await panes[name].speak(text, voice, picked, control.signal);
+    for (name of names) {
+      try {
+        await panes[name].speak(text, voice, picked, control.signal);
+      } catch (error) {  // one engine's own trouble does not keep the other from speaking
+        if (name === names.at(-1) || !(error instanceof Problem) || ['voice', 'gone'].includes(error.message)) throw error;
+        failed(name, error);
+      }
+    }
   } catch (error) {
     if (error.name === 'AbortError') panes[name].say(null);
     else if (error instanceof Problem) {
       if (error.message === 'voice') mine.id = mine.sent = null;
       if (error.message === 'gone') await lost(error);
-      if (error.message === 'engine') panes[name].say(null);  // its state says why
-      else panes[name].say('problem', true, error.message, error.details);
+      failed(name, error);
     } else throw error;
   } finally {
     job = null;
@@ -449,14 +460,21 @@ async function takeVoice(data) {
   mineSays('voice_ready', clip.seconds.toFixed(1));
 }
 
+let asking = false;  // the browser is asking for the microphone
+
 async function record() {
   if (recorder) return recorder.stop();
+  if (asking) return;
+  asking = true;
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false}});
   } catch {
     return mineSays('no_microphone');
+  } finally {
+    asking = false;
   }
+  if (!status) return stream.getTracks().forEach(track => track.stop());
   const parts = [], began = performance.now(), most = status.voice_s[1];
   recorder = new MediaRecorder(stream);
   const clock = setInterval(() => {

@@ -46,6 +46,7 @@ LANGUAGES = {'breeze': ('zh', 'en'), 'gsv': ('zh', 'en', 'ja', 'yue')}
 EMOTIONS = ('calm', *INSTRUCTIONS['zh'])
 EMOTION_CFG = '1.5'  # how strongly Breeze follows an instruction; a plain clone has none and takes 1
 MAX_TEXT = 300  # characters
+SPLIT = '600'  # breeze-server speaks longer text sentence by sentence, as one go ends after 60 s; a Chinese character counts 3
 VOICE_S = (3, 10)  # seconds GPT-SoVITS wants of a reference
 MAX_BODY = 8 << 20
 READY_S = 300
@@ -126,6 +127,9 @@ class Installer:
             self.job = {**self.job, 'state': 'failed', 'reason': error.args[0], 'details': ' '.join(map(str, error.args[1:]))}
         except OSError as error:
             self.job = {**self.job, 'state': 'failed', 'reason': 'files', 'details': str(error)}
+        except Exception as error:
+            self.job = {**self.job, 'state': 'failed', 'reason': 'unexpected', 'details': repr(error)}
+            raise
 
     @staticmethod
     def need_tools():
@@ -207,7 +211,7 @@ class Engine:
         self.port, self.token = free_port(), secrets.token_urlsafe(24)
         with (LOGS / 'breeze.log').open('wb') as log:
             self.procs['breeze'] = spawn([str(engines.built('breeze')), str(models.breeze_file(model).path), '--host', HOST, '--port', str(self.port),
-                            '--ws-port', '-1', '--split-chars', '0', '--parallel', '1', '--token', self.token,
+                            '--ws-port', '-1', '--split-chars', SPLIT, '--parallel', '1', '--token', self.token,
                             '--parent-pid', str(os.getpid())], log, cwd=self.voices)
         return [(self.port, lambda body: body.get('loaded') is True)]
 
