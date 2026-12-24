@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>local-tts-engines</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="text.js"></script>
+</head>
+<body>
+<header>
+  <a class="name" href="#tool">local-tts-engines</a>
+  <nav>
+    <a href="#how" data-t="nav_how"></a>
+    <a href="#numbers" data-t="nav_numbers"></a>
+    <a href="#install" data-t="nav_install"></a>
+    <a href="#limits" data-t="nav_limits"></a>
+  </nav>
+  <button id="language" type="button"></button>
+</header>
+
+<main>
+<section id="tool">
+  <h1 data-t="title"></h1>
+  <p id="mode" role="status"></p>
+  <div class="tool">
+    <form id="form">
+      <div><label for="text" data-t="text"></label><textarea id="text" rows="4"></textarea></div>
+      <fieldset><legend data-t="spoken"></legend><div class="choices" id="languages"></div></fieldset>
+      <fieldset><legend data-t="voice"></legend><div class="choices" id="voices"></div></fieldset>
+      <div id="mine" hidden>
+        <p data-t="consent"></p>
+        <label for="said" data-t="said"></label>
+        <textarea id="said" rows="2"></textarea>
+        <div class="bar">
+          <select id="said-language" data-label="said_language"></select>
+          <button id="record" type="button"></button>
+          <button id="pick" type="button" data-t="pick"></button>
+          <input id="file" type="file" accept="audio/*" hidden>
+        </div>
+        <audio id="heard" controls hidden></audio>
+        <p id="mine-state" role="status"></p>
+      </div>
+      <fieldset id="tones-set"><legend data-t="tone"></legend><div class="choices" id="tones"></div></fieldset>
+      <div class="bar">
+        <button id="both" type="submit" class="main" data-t="both"></button>
+        <button id="halt" type="button" data-t="halt" disabled></button>
+      </div>
+    </form>
+    <div id="panes"></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2 data-t="how_title"></h2>
+  <ol class="steps">
+    <li><b data-t="step1"></b><span data-t="step1_text"></span></li>
+    <li><b data-t="step2"></b><span data-t="step2_text"></span></li>
+    <li><b data-t="step3"></b><span data-t="step3_text"></span></li>
+    <li><b data-t="step4"></b><span data-t="step4_text"></span></li>
+  </ol>
+  <h3 data-t="ours_title"></h3>
+  <p data-t="ours_1"></p>
+  <p data-t="ours_2"></p>
+  <h3 data-t="patches_title"></h3>
+  <div class="scroll"><table id="patches"></table></div>
+  <h3 data-t="build_title"></h3>
+  <p data-t="build_1"></p>
+  <pre>python3.12 -I voice/engines.py breeze
+python3.12 -I voice/engines.py gsv</pre>
+  <p data-t="build_2"></p>
+</section>
+
+<section id="numbers">
+  <h2 data-t="numbers_title"></h2>
+  <div class="scroll"><table id="measured"></table></div>
+  <p data-t="numbers_note"></p>
+  <h3 data-t="older_title"></h3>
+  <div class="scroll"><table id="older"></table></div>
+  <p data-t="older_note"></p>
+</section>
+
+<section id="install">
+  <h2 data-t="install_title"></h2>
+  <p data-t="install_1"></p>
+  <pre>git clone https://github.com/Paradox07127/local-tts-engines
+cd local-tts-engines
+python3.12 demo.py</pre>
+  <p data-t="install_2"></p>
+  <div class="scroll"><table id="downloads"></table></div>
+</section>
+
+<section id="limits">
+  <h2 data-t="limits_title"></h2>
+  <ul id="limit-list"></ul>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

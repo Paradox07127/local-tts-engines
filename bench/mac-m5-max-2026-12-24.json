@@ -1,0 +1,210 @@
+{
+ "date": "2026-12-24",
+ "machine": "Apple M5 Max",
+ "memory_gib": 36,
+ "macos": "27.3.1",
+ "models": {
+  "breeze": "q8_0",
+  "gsv": "v5turbo"
+ },
+ "load_average_before": "{ 21.42 25.13 27.99 }",
+ "engines": {
+  "breeze": {
+   "ready_s": 3.72,
+   "runs": {
+    "short": [
+     {
+      "first_s": 0.146,
+      "total_s": 0.675,
+      "audio_s": 1.12
+     },
+     {
+      "first_s": 0.165,
+      "total_s": 0.891,
+      "audio_s": 1.44
+     },
+     {
+      "first_s": 0.112,
+      "total_s": 0.776,
+      "audio_s": 1.28
+     },
+     {
+      "first_s": 0.316,
+      "total_s": 0.861,
+      "audio_s": 1.12
+     },
+     {
+      "first_s": 0.14,
+      "total_s": 0.735,
+      "audio_s": 1.28
+     }
+    ],
+    "middle": [
+     {
+      "first_s": 0.152,
+      "total_s": 1.958,
+      "audio_s": 3.36
+     },
+     {
+      "first_s": 0.112,
+      "total_s": 1.89,
+      "audio_s": 3.28
+     },
+     {
+      "first_s": 0.109,
+      "total_s": 1.362,
+      "audio_s": 2.32
+     },
+     {
+      "first_s": 0.109,
+      "total_s": 2.623,
+      "audio_s": 3.68
+     },
+     {
+      "first_s": 0.13,
+      "total_s": 1.813,
+      "audio_s": 3.28
+     }
+    ],
+    "long": [
+     {
+      "first_s": 0.299,
+      "total_s": 7.862,
+      "audio_s": 13.2
+     },
+     {
+      "first_s": 0.127,
+      "total_s": 8.574,
+      "audio_s": 14.32
+     },
+     {
+      "first_s": 0.17,
+      "total_s": 8.754,
+      "audio_s": 14.4
+     },
+     {
+      "first_s": 0.12,
+      "total_s": 10.995,
+      "audio_s": 16.0
+     },
+     {
+      "first_s": 0.178,
+      "total_s": 7.706,
+      "audio_s": 12.72
+     }
+    ]
+   },
+   "first_request_s": [
+    0.302,
+    1.185
+   ],
+   "memory_mb": {
+    "breeze-server": [
+     3982,
+     3984
+    ]
+   }
+  },
+  "gsv": {
+   "ready_s": 5.4,
+   "runs": {
+    "short": [
+     {
+      "first_s": 0.377,
+      "total_s": 0.377,
+      "audio_s": 1.36
+     },
+     {
+      "first_s": 0.268,
+      "total_s": 0.547,
+      "audio_s": 1.78
+     },
+     {
+      "first_s": 0.413,
+      "total_s": 0.413,
+      "audio_s": 1.36
+     },
+     {
+      "first_s": 0.368,
+      "total_s": 0.369,
+      "audio_s": 1.2
+     },
+     {
+      "first_s": 0.38,
+      "total_s": 0.38,
+      "audio_s": 1.2
+     }
+    ],
+    "middle": [
+     {
+      "first_s": 0.275,
+      "total_s": 0.993,
+      "audio_s": 3.64
+     },
+     {
+      "first_s": 0.361,
+      "total_s": 0.763,
+      "audio_s": 3.02
+     },
+     {
+      "first_s": 0.369,
+      "total_s": 0.738,
+      "audio_s": 2.82
+     },
+     {
+      "first_s": 0.405,
+      "total_s": 0.799,
+      "audio_s": 3.42
+     },
+     {
+      "first_s": 0.374,
+      "total_s": 0.803,
+      "audio_s": 3.46
+     }
+    ],
+    "long": [
+     {
+      "first_s": 0.354,
+      "total_s": 3.386,
+      "audio_s": 14.12
+     },
+     {
+      "first_s": 0.44,
+      "total_s": 3.081,
+      "audio_s": 13.3
+     },
+     {
+      "first_s": 0.296,
+      "total_s": 2.979,
+      "audio_s": 13.7
+     },
+     {
+      "first_s": 0.474,
+      "total_s": 2.803,
+      "audio_s": 12.88
+     },
+     {
+      "first_s": 0.448,
+      "total_s": 2.929,
+      "audio_s": 12.4
+     }
+    ]
+   },
+   "first_request_s": [
+    3.016,
+    3.017
+   ],
+   "memory_mb": {
+    "text_sidecar.py": [
+     763,
+     763
+    ],
+    "gsv_server": [
+     1927,
+     2093
+    ]
+   }
+  }
+ },
+ "load_average_after": "{ 49.16 32.72 30.57 }"
+}

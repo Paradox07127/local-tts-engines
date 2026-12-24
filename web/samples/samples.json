@@ -1,0 +1,336 @@
+{
+ "voices": [
+  {
+   "id": "woman",
+   "file": "voice-woman.wav",
+   "text": "早上好，外面的雨已经停了。我泡了一壶热茶，我们坐下来慢慢聊。",
+   "language": "zh",
+   "made_with": {
+    "instruction": "一位三十岁左右的女性，声音温和清晰，语速适中，像在跟朋友聊天。",
+    "cfg_scale": 2,
+    "seed": 12
+   }
+  },
+  {
+   "id": "man",
+   "file": "voice-man.wav",
+   "text": "早上好，外面的雨已经停了。我泡了一壶热茶，我们坐下来慢慢聊。",
+   "language": "zh",
+   "made_with": {
+    "instruction": "一位四十岁左右的男性，声音低沉稳重，吐字清楚，语速适中。",
+    "cfg_scale": 2,
+    "seed": 13
+   }
+  }
+ ],
+ "clips": [
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早上好。今天外面有点凉，出门记得带一件外套。",
+   "file": "breeze-woman-zh-calm.m4a",
+   "first_s": 0.113,
+   "total_s": 1.718
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "Good morning. It is a little cold outside today, so remember to take a coat.",
+   "file": "breeze-woman-en-calm.m4a",
+   "first_s": 0.116,
+   "total_s": 1.875
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "happy",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-woman-zh-happy.m4a",
+   "first_s": 0.216,
+   "total_s": 1.202
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "angry",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-woman-zh-angry.m4a",
+   "first_s": 0.183,
+   "total_s": 1.182
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "surprised",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-woman-zh-surprised.m4a",
+   "first_s": 0.183,
+   "total_s": 1.24
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "happy",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-woman-en-happy.m4a",
+   "first_s": 0.188,
+   "total_s": 2.148
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "angry",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-woman-en-angry.m4a",
+   "first_s": 0.221,
+   "total_s": 1.879
+  },
+  {
+   "engine": "breeze",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "surprised",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-woman-en-surprised.m4a",
+   "first_s": 0.179,
+   "total_s": 1.845
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早上好。今天外面有点凉，出门记得带一件外套。",
+   "file": "breeze-man-zh-calm.m4a",
+   "first_s": 0.108,
+   "total_s": 1.802
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "en",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "Good morning. It is a little cold outside today, so remember to take a coat.",
+   "file": "breeze-man-en-calm.m4a",
+   "first_s": 0.127,
+   "total_s": 1.863
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "happy",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-man-zh-happy.m4a",
+   "first_s": 0.214,
+   "total_s": 1.466
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "angry",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-man-zh-angry.m4a",
+   "first_s": 0.263,
+   "total_s": 1.458
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "surprised",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "breeze-man-zh-surprised.m4a",
+   "first_s": 0.242,
+   "total_s": 1.417
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "en",
+   "emotion": "happy",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-man-en-happy.m4a",
+   "first_s": 0.239,
+   "total_s": 2.126
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "en",
+   "emotion": "angry",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-man-en-angry.m4a",
+   "first_s": 0.193,
+   "total_s": 1.946
+  },
+  {
+   "engine": "breeze",
+   "voice": "man",
+   "language": "en",
+   "emotion": "surprised",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "breeze-man-en-surprised.m4a",
+   "first_s": 0.189,
+   "total_s": 1.564
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早上好。今天外面有点凉，出门记得带一件外套。",
+   "file": "gsv-woman-zh-calm.m4a",
+   "first_s": 0.254,
+   "total_s": 1.013
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "Good morning. It is a little cold outside today, so remember to take a coat.",
+   "file": "gsv-woman-en-calm.m4a",
+   "first_s": 2.94,
+   "total_s": 3.703
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "ja",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "おはようございます。今日は少し寒いので、上着を持って出かけてください。",
+   "file": "gsv-woman-ja-calm.m4a",
+   "first_s": 0.342,
+   "total_s": 1.144
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "yue",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早晨。今日出面有啲凍，出門口記得帶件外套。",
+   "file": "gsv-woman-yue-calm.m4a",
+   "first_s": 0.762,
+   "total_s": 1.18
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "gsv-woman-zh-tones.m4a",
+   "first_s": 0.32,
+   "total_s": 0.673
+  },
+  {
+   "engine": "gsv",
+   "voice": "woman",
+   "language": "en",
+   "emotion": "calm",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "gsv-woman-en-tones.m4a",
+   "first_s": 0.307,
+   "total_s": 0.651
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早上好。今天外面有点凉，出门记得带一件外套。",
+   "file": "gsv-man-zh-calm.m4a",
+   "first_s": 0.242,
+   "total_s": 0.954
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "en",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "Good morning. It is a little cold outside today, so remember to take a coat.",
+   "file": "gsv-man-en-calm.m4a",
+   "first_s": 0.253,
+   "total_s": 0.976
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "ja",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "おはようございます。今日は少し寒いので、上着を持って出かけてください。",
+   "file": "gsv-man-ja-calm.m4a",
+   "first_s": 0.312,
+   "total_s": 1.018
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "yue",
+   "emotion": "calm",
+   "line": "sentences",
+   "text": "早晨。今日出面有啲凍，出門口記得帶件外套。",
+   "file": "gsv-man-yue-calm.m4a",
+   "first_s": 0.344,
+   "total_s": 0.669
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "zh",
+   "emotion": "calm",
+   "line": "tones",
+   "text": "你终于来了！我们等了你好久。",
+   "file": "gsv-man-zh-tones.m4a",
+   "first_s": 0.279,
+   "total_s": 0.582
+  },
+  {
+   "engine": "gsv",
+   "voice": "man",
+   "language": "en",
+   "emotion": "calm",
+   "line": "tones",
+   "text": "You are finally here! We have been waiting for you for so long.",
+   "file": "gsv-man-en-tones.m4a",
+   "first_s": 0.334,
+   "total_s": 0.676
+  }
+ ]
+}
