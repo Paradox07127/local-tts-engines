@@ -1,0 +1,12 @@
+{
+  "zh": {
+    "happy": "用开心、轻快的语气说",
+    "angry": "用生气、不耐烦的语气说",
+    "surprised": "用惊讶、意外的语气说"
+  },
+  "en": {
+    "happy": "Speak in a happy, cheerful tone.",
+    "angry": "Speak in an angry, impatient tone.",
+    "surprised": "Speak in a surprised, astonished tone."
+  }
+}
